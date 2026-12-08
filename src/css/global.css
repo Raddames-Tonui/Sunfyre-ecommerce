@@ -24,18 +24,18 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
 input, select, textarea { font: inherit; }
 ul, ol { list-style: none; }
 
-/* ── SCROLLBAR ── */
+/*  SCROLLBAR  */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--color-grey-100); }
 ::-webkit-scrollbar-thumb { background: var(--color-brand-purple-light); border-radius: var(--radius-full); }
 
-/* ── FOCUS RING ── */
+/*  FOCUS RING  */
 :focus-visible {
   outline: 2px solid var(--color-brand-purple-light);
   outline-offset: 2px;
 }
 
-/* ── PAGE WRAPPER ── */
+/*  PAGE WRAPPER  */
 .page-wrapper {
   min-height: 100vh;
   display: flex;
@@ -49,7 +49,7 @@ ul, ol { list-style: none; }
   padding-inline: var(--space-6);
 }
 
-/* ── BADGE ── */
+/*  BADGE  */
 .badge-discount {
   display: inline-flex;
   align-items: center;
@@ -64,7 +64,7 @@ ul, ol { list-style: none; }
   border-radius: var(--radius-sm);
 }
 
-/* ── PRICE DISPLAY ── */
+/*  PRICE DISPLAY  */
 .price-current {
   color: var(--color-brand-purple);
   font-size: var(--text-xl);
@@ -81,7 +81,7 @@ ul, ol { list-style: none; }
   font-weight: var(--weight-medium);
 }
 
-/* ── ANIMATIONS ── */
+/*  ANIMATIONS  */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -97,7 +97,7 @@ ul, ol { list-style: none; }
 
 .animate-fade-in { animation: fadeIn var(--duration-slow) var(--ease-out) both; }
 
-/* ── SKELETON ── */
+/*  SKELETON  */
 .skeleton {
   background: linear-gradient(90deg, var(--color-grey-100) 25%, var(--color-grey-50) 50%, var(--color-grey-100) 75%);
   background-size: 200% 100%;
@@ -105,7 +105,7 @@ ul, ol { list-style: none; }
   border-radius: var(--radius-md);
 }
 
-/* ── DIVIDER ── */
+/*  DIVIDER  */
 .divider {
   height: 1px;
   background: var(--color-grey-100);
@@ -113,7 +113,7 @@ ul, ol { list-style: none; }
   margin: var(--space-6) 0;
 }
 
-/* ── SECTION HEADING ── */
+/*  SECTION HEADING  */
 .section-heading {
   font-family: var(--font-display);
   font-size: var(--text-2xl);
@@ -123,7 +123,7 @@ ul, ol { list-style: none; }
   line-height: var(--leading-tight);
 }
 
-/* ── MANTINE OVERRIDES ── */
+/*  MANTINE OVERRIDES  */
 .mantine-Notification-root {
   border-radius: var(--radius-md) !important;
   box-shadow: var(--shadow-lg) !important;

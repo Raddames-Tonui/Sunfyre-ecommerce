@@ -1,0 +1,234 @@
+.lb {
+  /* Near-black see-through backdrop, the page shows faintly behind it.
+     Set the last number to 1 for a fully solid black background. */
+  --lb-bg: rgba(0, 0, 0, 0.9);
+  --lb-ink: #fff;
+  --lb-ink-soft: rgba(255, 255, 255, 0.72);
+  --lb-control: rgba(255, 255, 255, 0.12);
+  --lb-control-hover: rgba(255, 255, 255, 0.22);
+  --lb-accent: var(--color-brand-accent, #c99ee2);
+
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal, 400) + 1);
+  display: flex;
+  flex-direction: column;
+  background: var(--lb-bg);
+  color: var(--lb-ink);
+  font-family: var(--font-body, system-ui, sans-serif);
+  overscroll-behavior: contain;
+  animation: lb-in 180ms var(--ease-out, ease-out);
+}
+.lb:focus { outline: none; }
+
+/* Top bar: tools only, aligned to the right */
+.lb__bar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  min-height: 68px;
+  padding: 12px clamp(12px, 2.4vw, 45px);
+}
+.lb__tools { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+
+/* Visible to screen readers only */
+.lb__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lb__tool {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: transparent;
+  color: var(--lb-ink);
+  cursor: pointer;
+  transition: background var(--duration-fast, 120ms) ease;
+}
+.lb__tool:hover:not(:disabled) { background: var(--lb-control-hover); }
+.lb__tool[data-active='true'] { background: var(--lb-control); }
+.lb__tool:disabled { opacity: 0.35; cursor: default; }
+
+/* Stage */
+.lb__main { position: relative; flex: 1 1 auto; min-height: 0; }
+.lb__stage {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 0 clamp(64px, 9vw, 128px);
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: none;
+  user-select: none;
+}
+.lb__stage[data-kind='video'] { cursor: default; touch-action: auto; }
+.lb__stage[data-zoomed] { cursor: grab; }
+.lb__stage[data-dragging] { cursor: grabbing; }
+
+.lb__slide {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  animation: lb-slide 240ms var(--ease-out, ease-out) backwards;
+}
+/* The picture is pinned to the full slide box with absolute positioning, so its
+   height is always the real stage height. (As a normal grid child, height: 100%
+   could not resolve on tall-and-wide screens: the image grew to the full stage
+   width and was cut off at the bottom.) object-fit: contain then fits the whole
+   picture inside that box, centred, never cropped. */
+.lb__media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center;
+  will-change: transform;
+  -webkit-user-drag: none;
+}
+.lb__stage[data-kind='video'] .lb__media { background: #000; }
+
+.lb__error {
+  max-width: 32ch;
+  margin: 0;
+  color: var(--lb-ink-soft);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.lb__spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--lb-accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  /* appears only if loading takes longer than 200ms, so quick loads never flash it */
+  animation: lb-spin 0.8s linear infinite, lb-show 0s linear 0.2s forwards;
+}
+
+/* Previous and next */
+.lb__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-top: -27px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full, 9999px);
+  background: #000;
+  color: #fff;
+  cursor: pointer;
+  transition: background var(--duration-base, 200ms) ease, transform var(--duration-base, 200ms) var(--ease-out, ease-out);
+}
+.lb__nav:hover { background: var(--color-brand-purple, #73047b); }
+.lb__nav:active { transform: scale(0.94); }
+.lb__nav--prev { left: clamp(8px, 2.4vw, 45px); }
+.lb__nav--next { right: clamp(8px, 2.4vw, 45px); }
+
+/* Thumbnails: the row collapses smoothly, so the picture gets the space.
+   The generous top padding is the gap between the big picture and the strip. */
+.lb__thumbs {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 320ms var(--ease-out, ease-out);
+}
+.lb__thumbs[data-open='false'] { grid-template-rows: 0fr; }
+.lb__thumbs-clip { min-height: 0; overflow: hidden; }
+.lb__thumbs-scroll {
+  padding: clamp(24px, 8vh, 80px) clamp(12px, 2vw, 24px) 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+.lb__thumbs-list {
+  display: flex;
+  gap: 9px;
+  width: max-content; /* centred when it fits, scrolls from the left when it does not */
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.lb__thumb {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 90px;
+  height: 90px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--color-grey-50, #f5f5f7);
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  cursor: pointer;
+  transition: outline-color var(--duration-base, 200ms) ease;
+}
+.lb__thumb:hover { outline-color: rgba(255, 255, 255, 0.5); }
+.lb__thumb[aria-current='true'] { outline-color: var(--lb-accent); }
+.lb__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.lb__thumb-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+
+.lb__tool:focus-visible,
+.lb__nav:focus-visible,
+.lb__thumb:focus-visible {
+  outline: 2px solid var(--lb-accent);
+  outline-offset: 2px;
+}
+
+@keyframes lb-in { from { opacity: 0; } }
+@keyframes lb-slide { from { opacity: 0; transform: translateX(var(--lb-from, 0px)); } }
+@keyframes lb-spin { to { transform: rotate(360deg); } }
+@keyframes lb-show { to { opacity: 1; } }
+
+@media (max-width: 640px) {
+  .lb__bar { min-height: 56px; padding-block: 8px; }
+  .lb__tools { gap: 2px; }
+  .lb__tool { width: 40px; height: 40px; }
+  .lb__stage { padding-inline: 0; }
+  .lb__nav { width: 44px; height: 44px; margin-top: -22px; }
+  .lb__thumb { width: 60px; height: 60px; }
+  .lb__thumbs-scroll { padding-top: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb, .lb__slide { animation: none; }
+  .lb__thumbs { transition: none; }
+  .lb__spinner { animation: lb-show 0s linear 0.2s forwards; }
+}
