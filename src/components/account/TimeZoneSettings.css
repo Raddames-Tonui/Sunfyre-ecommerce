@@ -1,0 +1,25 @@
+.tz-now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--color-brand-purple-faint);
+  border-radius: var(--radius-lg);
+}
+
+.tz-now__time {
+  font-size: var(--text-3xl, 2rem);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-brand-purple);
+}
+
+.tz-now__date {
+  font-size: var(--text-md);
+  color: var(--color-grey-900);
+}
+
+.tz-now__zone {
+  font-size: var(--text-sm);
+  color: var(--color-grey-500);
+}

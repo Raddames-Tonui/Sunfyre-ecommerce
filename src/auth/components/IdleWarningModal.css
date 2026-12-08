@@ -1,0 +1,46 @@
+.idle-modal__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.idle-modal {
+  width: 100%;
+  max-width: 400px;
+  padding: var(--space-8);
+  text-align: center;
+  background: var(--color-white);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+}
+
+.idle-modal__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-grey-900);
+}
+
+.idle-modal__text {
+  font-size: var(--text-sm);
+  color: var(--color-grey-500);
+}
+
+.idle-modal__countdown {
+  margin: var(--space-4) 0 var(--space-6);
+  font-size: var(--text-3xl, 2rem);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-brand-purple);
+}
+
+.idle-modal__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+}

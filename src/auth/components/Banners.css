@@ -1,0 +1,36 @@
+.session-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.session-banner--warning {
+  background: var(--color-warning-light);
+  color: var(--color-grey-900);
+  border-bottom: 1px solid var(--color-warning);
+}
+
+.session-banner--error {
+  background: var(--color-error-light);
+  color: var(--color-grey-900);
+  border-bottom: 1px solid var(--color-error);
+}
+
+.session-banner__action {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-brand-purple);
+  background: transparent;
+  border: 1px solid var(--color-brand-purple);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.session-banner__action:hover {
+  background: var(--color-brand-purple-faint);
+}
