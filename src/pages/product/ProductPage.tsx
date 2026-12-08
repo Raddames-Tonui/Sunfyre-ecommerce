@@ -11,17 +11,28 @@ import { formatPrice, calcSavings } from '@/lib/utils'
 import { DiscountBadge, Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ProductCard } from '@/components/product/ProductCard'
+import { ProductCarousel } from '@/components/product/ProductCarousel'
 import type { ProductVariantGroup } from '@/lib/types'
 import '@css/routes/product.$id.css'
 import { ImageLightbox, IconExpand, toLightboxItems } from '@/components/product/lightbox'
 
 const routeApi = getRouteApi('/product/$id')
 
+/* Colour variant name -> swatch colour */
+const COLOR_SWATCHES: Record<string, string> = {
+  Black: '#111',
+  Blue: '#1a4fa0',
+  Pink: '#f4a7b9',
+  Ivory: '#fffff0',
+  Green: '#1a6b3c',
+  'White/Royal': '#e8f0fe',
+  Red: '#c0392b',
+}
+const FALLBACK_SWATCH = '#888'
+
 const TRUST_ITEMS: { paths: string[]; text: string }[] = [
   {
-    paths: [
-      'M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z',
-    ],
+    paths: ['M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'],
     text: 'Collect at Heathrow terminal',
   },
   {
@@ -75,7 +86,9 @@ export function ProductPage() {
     return (
         <div className="container" style={{ padding: '80px 24px', textAlign: 'center' }}>
           <h2 style={{ marginBottom: 16 }}>Product not found</h2>
-          <Link to="/shop"><Button variant="primary">Back to Shop</Button></Link>
+          <Link to="/shop">
+            <Button variant="primary">Back to Shop</Button>
+          </Link>
         </div>
     )
   }
@@ -114,10 +127,12 @@ export function ProductPage() {
       <div className="product-detail">
         <div className="container">
           <nav className="product-detail__breadcrumb">
-            <Link to="/">Home</Link><span>/</span>
+            <Link to="/">Home</Link>
+            <span>/</span>
             <Link to="/shop" search={{ category: product.category }}>
               {product.category.charAt(0).toUpperCase() + product.category.slice(1)}
-            </Link><span>/</span>
+            </Link>
+            <span>/</span>
             <span>{product.name}</span>
           </nav>
 
@@ -126,47 +141,51 @@ export function ProductPage() {
             <div className="product-detail__gallery">
               <div className="product-detail__thumbs">
                 {images.map((img, i) => (
-                    <button key={i} className={`product-detail__thumb ${activeImg === i ? 'product-detail__thumb--active' : ''}`}
-                            onClick={() => setActiveImg(i)}>
+                    <button key={i} className={`product-detail__thumb ${activeImg === i ? 'product-detail__thumb--active' : ''}`} onClick={() => setActiveImg(i)}>
                       <img src={img} alt={`${product.name} ${i + 1}`} />
                     </button>
                 ))}
               </div>
               <div className="product-detail__img-wrap">
-                <button
-                    type="button"
-                    className="product-detail__zoom-trigger"
-                    onClick={() => setLightboxOpen(true)}
-                    aria-label={`View ${product.name} images full size`}
-                >
+                <button type="button" className="product-detail__zoom-trigger" onClick={() => setLightboxOpen(true)} aria-label={`View ${product.name} images full size`}>
                   <img src={images[activeImg]} alt={product.name} className="product-detail__img" />
                 </button>
-                <span className="product-detail__zoom-hint" aria-hidden="true"><IconExpand /></span>
+                <span className="product-detail__zoom-hint" aria-hidden="true">
+                <IconExpand />
+              </span>
                 {product.discount > 0 && (
-                    <div className="product-detail__img-badge"><DiscountBadge pct={product.discount} /></div>
+                    <div className="product-detail__img-badge">
+                      <DiscountBadge pct={product.discount} />
+                    </div>
                 )}
               </div>
             </div>
 
             {/* Info */}
             <div className="product-detail__info">
-              <p className="product-detail__retailer">BRAND: {product.brand.toUpperCase()} / RETAILER: {product.retailer.toUpperCase()}</p>
+              <p className="product-detail__retailer">
+                BRAND: {product.brand.toUpperCase()} / RETAILER: {product.retailer.toUpperCase()}
+              </p>
               <h1 className="product-detail__name">{product.name}</h1>
 
               <div className="product-detail__pricing">
                 {product.discount > 0 && <DiscountBadge pct={product.discount} />}
                 <div className="product-detail__price-row">
-                  <span className="price-current" style={{ fontSize: 'var(--text-3xl)' }}>{formatPrice(currentPrice)}</span>
+                <span className="price-current" style={{ fontSize: 'var(--text-3xl)' }}>
+                  {formatPrice(currentPrice)}
+                </span>
                   {product.originalPrice > currentPrice && (
-                      <span className="price-original" style={{ fontSize: 'var(--text-lg)' }}>{formatPrice(product.originalPrice)}</span>
+                      <span className="price-original" style={{ fontSize: 'var(--text-lg)' }}>
+                    {formatPrice(product.originalPrice)}
+                  </span>
                   )}
                 </div>
-                {product.originalPrice > currentPrice && (
-                    <p className="price-save">(You save {formatPrice(calcSavings(product.originalPrice, currentPrice))})</p>
-                )}
+                {product.originalPrice > currentPrice && <p className="price-save">(You save {formatPrice(calcSavings(product.originalPrice, currentPrice))})</p>}
                 {product.rewardsPoints && (
                     <p className="product-detail__rewards">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                      </svg>
                       You could earn <strong>{product.rewardsPoints.toLocaleString()} Heathrow Rewards Points</strong>
                     </p>
                 )}
@@ -177,25 +196,19 @@ export function ProductPage() {
                   <div key={group.name} className="product-detail__variant-group">
                     <p className="product-detail__variant-label">
                       {group.name}
-                      {selectedVariants[group.name] && (
-                          <span className="product-detail__variant-selected"> - {selectedVariants[group.name]}</span>
-                      )}
+                      {selectedVariants[group.name] && <span className="product-detail__variant-selected"> - {selectedVariants[group.name]}</span>}
                     </p>
                     <div className={`product-detail__variants product-detail__variants--${group.type}`}>
                       {group.variants.map((v) => (
-                          <button key={v.id}
-                                  className={`product-detail__variant ${selectedVariants[group.name] === v.value ? 'product-detail__variant--active' : ''} ${!v.inStock ? 'product-detail__variant--oos' : ''}`}
-                                  onClick={() => v.inStock && handleVariantSelect(group.name, v.value, v.image)}
-                                  disabled={!v.inStock}
-                                  title={!v.inStock ? 'Out of stock' : v.label}>
-                            {group.type === 'color' ? (
-                                <span className="product-detail__color-dot" style={{ background: v.value === 'Black' ? '#111' : v.value === 'Blue' ? '#1a4fa0' : v.value === 'Pink' ? '#f4a7b9' : v.value === 'Ivory' ? '#fffff0' : v.value === 'Green' ? '#1a6b3c' : v.value === 'White/Royal' ? '#e8f0fe' : v.value === 'Red' ? '#c0392b' : '#888' }} />
-                            ) : (
-                                <span>{v.label}</span>
-                            )}
-                            {v.price && v.price !== product.price && (
-                                <span className="product-detail__variant-price">{formatPrice(v.price)}</span>
-                            )}
+                          <button
+                              key={v.id}
+                              className={`product-detail__variant ${selectedVariants[group.name] === v.value ? 'product-detail__variant--active' : ''} ${!v.inStock ? 'product-detail__variant--oos' : ''}`}
+                              onClick={() => v.inStock && handleVariantSelect(group.name, v.value, v.image)}
+                              disabled={!v.inStock}
+                              title={!v.inStock ? 'Out of stock' : v.label}
+                          >
+                            {group.type === 'color' ? <span className="product-detail__color-dot" style={{ background: COLOR_SWATCHES[v.value] ?? FALLBACK_SWATCH }} /> : <span>{v.label}</span>}
+                            {v.price && v.price !== product.price && <span className="product-detail__variant-price">{formatPrice(v.price)}</span>}
                           </button>
                       ))}
                     </div>
@@ -204,7 +217,9 @@ export function ProductPage() {
 
               <div className="product-detail__tags">
                 {product.tags.map((t) => (
-                    <Badge key={t} variant={t === 'limited' ? 'limited' : t === 'exclusive' ? 'exclusive' : 'tag'}>{t.replace('-', ' ')}</Badge>
+                    <Badge key={t} variant={t === 'limited' ? 'limited' : t === 'exclusive' ? 'exclusive' : 'tag'}>
+                      {t.replace('-', ' ')}
+                    </Badge>
                 ))}
                 {product.collectOnly && <Badge variant="collect">Pay on collection</Badge>}
               </div>
@@ -215,22 +230,42 @@ export function ProductPage() {
                   <div className="product-detail__qty">
                     <label className="product-detail__qty-label">Quantity</label>
                     <select value={qty} onChange={(e) => setQty(Number(e.target.value))} className="product-detail__qty-select">
-                      {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+                      {[1, 2, 3, 4, 5].map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                      ))}
                     </select>
                   </div>
                   <div className="product-detail__flight-note">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.5 2 2 0 0 1 3.6 1.32h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.5 2 2 0 0 1 3.6 1.32h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
                     Select a flight at checkout to confirm availability
                   </div>
                 </div>
-                <Button variant="primary" size="lg" fullWidth onClick={handleAdd}
-                        iconRight={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>}>
+                <Button
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    onClick={handleAdd}
+                    iconRight={
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                      </svg>
+                    }
+                >
                   {product.collectOnly ? 'Reserve - Pay on Collection' : 'Add to Basket'}
                 </Button>
-                <button className={`product-detail__wish-btn ${wished ? 'product-detail__wish-btn--active' : ''}`}
-                        onClick={() => { toggleWishlist(product.id); toast(wished ? 'Removed from wishlist' : 'Saved to wishlist') }}>
+                <button
+                    className={`product-detail__wish-btn ${wished ? 'product-detail__wish-btn--active' : ''}`}
+                    onClick={() => {
+                      toggleWishlist(product.id)
+                      toast(wished ? 'Removed from wishlist' : 'Saved to wishlist')
+                    }}
+                >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill={wished ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2">
-                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                   </svg>
                   {wished ? 'Saved to Wishlist' : 'Add to Wishlist'}
                 </button>
@@ -246,7 +281,9 @@ export function ProductPage() {
                 {TRUST_ITEMS.map((t) => (
                     <div key={t.text} className="product-detail__trust-item">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        {t.paths.map((d) => <path key={d} d={d} />)}
+                        {t.paths.map((d) => (
+                            <path key={d} d={d} />
+                        ))}
                       </svg>
                       <span>{t.text}</span>
                     </div>
@@ -255,26 +292,22 @@ export function ProductPage() {
             </div>
           </div>
 
-          {/* Related products */}
+          {/* Related products: scrollable carousel */}
           {related.length > 0 && (
               <section className="product-detail__related">
-                <h2 className="section-heading" style={{ marginBottom: 'var(--space-6)' }}>You May Also Like</h2>
-                <div className="product-detail__related-grid">
-                  {related.map((p) => <ProductCard key={p.id} product={p} />)}
-                </div>
+                <h2 className="section-heading" style={{ marginBottom: 'var(--space-6)' }}>
+                  You May Also Like
+                </h2>
+                <ProductCarousel key={product.id} label="You may also like">
+                  {related.map((p) => (
+                      <ProductCard key={p.id} product={p} />
+                  ))}
+                </ProductCarousel>
               </section>
           )}
         </div>
 
-        {lightboxOpen && (
-            <ImageLightbox
-                items={lightboxItems}
-                index={activeImg}
-                onIndexChange={setActiveImg}
-                onClose={() => setLightboxOpen(false)}
-                title={product.name}
-            />
-        )}
+        {lightboxOpen && <ImageLightbox items={lightboxItems} index={activeImg} onIndexChange={setActiveImg} onClose={() => setLightboxOpen(false)} title={product.name} />}
       </div>
   )
 }

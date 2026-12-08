@@ -51,9 +51,12 @@
 }
 
 .search-overlay__inner {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
     max-width: 1200px;
     margin-inline: auto;
-    padding: var(--space-16) var(--space-6);
+    padding: 3.5rem var(--space-6) var(--space-8);
 }
 
 
@@ -110,7 +113,14 @@
    ========================================================================== */
 
 .search-overlay__section {
-    margin-top: var(--space-12);
+    margin-top: var(--space-10);
+}
+
+/* The last section (recommendations or results) takes all remaining height */
+.search-overlay__section:last-child {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 .search-overlay__section-head {
@@ -187,8 +197,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-height: 190px;
-    padding: var(--space-6) var(--space-3) var(--space-4);
+    min-height: 160px;
+    padding: var(--space-4) var(--space-3) var(--space-3);
     background: var(--color-grey-50);
     transition: background var(--duration-fast);
 }
@@ -211,16 +221,19 @@
 }
 
 .search-overlay__tile-img-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
     width: 100%;
     height: 100px;
 }
 
+/* The image fills its wrapper and scales down to fit (object-fit: contain) */
 .search-overlay__tile-img {
-    max-width: 100%;
-    max-height: 100%;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-2);
     object-fit: contain;
     /* lets white product photos blend into the grey tile */
     mix-blend-mode: multiply;
@@ -250,6 +263,27 @@
 /* ==========================================================================
    Responsive and reduced motion
    ========================================================================== */
+
+/* Large screens: no scrolling. The grid stretches to fill the screen height
+   in two equal rows, and tiles and images scale to fit. If the window is too
+   short for the minimum row height, the overlay scrolls instead of crushing. */
+@media (min-width: 1101px) {
+    .search-overlay__grid {
+        flex: 1;
+        grid-template-rows: repeat(2, minmax(120px, 1fr));
+    }
+
+    .search-overlay__tile {
+        min-height: 0;
+    }
+
+    .search-overlay__tile-img-wrap {
+        flex: 1;
+        flex-shrink: 1;
+        height: auto;
+        min-height: 0;
+    }
+}
 
 @media (max-width: 1100px) {
     .search-overlay__grid {

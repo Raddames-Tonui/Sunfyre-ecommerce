@@ -1,0 +1,150 @@
+/* ==========================================================================
+   Product carousel
+   A row of cards that scrolls sideways (swipe, trackpad, or the arrows).
+   The next card peeks in at the edge so people can tell there is more.
+   ========================================================================== */
+
+.product-carousel {
+    /* Tweak these three to change how many cards show */
+    --carousel-gap: var(--space-6);
+    --carousel-full: 4;      /* whole cards visible */
+    --carousel-peek: 0.3;    /* how much of the next card shows (0.3 = 30%) */
+
+    --carousel-arrow-size: 48px;
+
+    /* Width of one card. 100cqw is the width of this carousel. */
+    --carousel-item-width: calc(
+            (100cqw - var(--carousel-full) * var(--carousel-gap))
+            / (var(--carousel-full) + var(--carousel-peek))
+    );
+
+    position: relative;
+    container-type: inline-size;
+}
+
+
+/* ==========================================================================
+   Scrolling row
+   ========================================================================== */
+
+.product-carousel__track {
+    display: flex;
+    gap: var(--carousel-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+
+    /* A scroll area clips its contents, so give the card shadows and the hover
+       lift some room, then pull the layout back with matching negative margins. */
+    padding: 8px 4px 32px;
+    margin: -8px -4px -32px;
+
+    /* Hide the scrollbar, the arrows and swiping do the job */
+    scrollbar-width: none;
+}
+
+.product-carousel__track::-webkit-scrollbar {
+    display: none;
+}
+
+.product-carousel__item {
+    display: flex;
+    flex: 0 0 var(--carousel-item-width);
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+/* The card fills its slot, so every card in the row is the same height */
+.product-carousel__item > * {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* ==========================================================================
+   Arrows
+   Vertically centred on the product image (the image is a square, so its
+   centre is half a card width from the top).
+   ========================================================================== */
+
+.product-carousel__arrow {
+    position: absolute;
+    top: calc(var(--carousel-item-width) / 2);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: var(--carousel-arrow-size);
+    height: var(--carousel-arrow-size);
+    margin-top: calc(var(--carousel-arrow-size) / -2);
+    padding: 0;
+    background: var(--color-grey-900);
+    color: var(--color-white);
+    border: 0;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition:
+            background var(--duration-base) ease,
+            transform var(--duration-base) var(--ease-out);
+}
+
+.product-carousel__arrow--prev {
+    left: var(--space-2);
+}
+
+.product-carousel__arrow--next {
+    right: var(--space-2);
+}
+
+.product-carousel__arrow:hover:not(:disabled) {
+    background: var(--color-brand-purple);
+}
+
+.product-carousel__arrow:active:not(:disabled) {
+    transform: scale(0.94);
+}
+
+/* Nothing more to scroll in that direction */
+.product-carousel__arrow:disabled {
+    background: var(--color-grey-300);
+    cursor: default;
+}
+
+.product-carousel__arrow:focus-visible {
+    outline: 2px solid var(--color-brand-purple);
+    outline-offset: 2px;
+}
+
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .product-carousel {
+        --carousel-full: 3;
+        --carousel-gap: var(--space-5);
+    }
+}
+
+@media (max-width: 768px) {
+    .product-carousel {
+        --carousel-full: 2;
+        --carousel-peek: 0.25;
+        --carousel-gap: var(--space-4);
+    }
+}
+
+@media (max-width: 480px) {
+    .product-carousel {
+        --carousel-full: 1;
+        --carousel-peek: 0.2;
+    }
+}
+
+/* Touch screens swipe, so the arrows are not needed */
+@media (hover: none) {
+    .product-carousel__arrow {
+        display: none;
+    }
+}

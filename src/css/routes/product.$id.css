@@ -1,6 +1,4 @@
-/* ==========================================================================
-   Product detail page
-   ========================================================================== */
+/*  Product detail page   */
 
 .product-detail {
   padding: var(--space-8) 0 var(--space-16);
@@ -40,9 +38,7 @@
 }
 
 
-/* ==========================================================================
-   Gallery (thumbnails on the left, main image on the right)
-   ========================================================================== */
+/*  Gallery (thumbnails on the left, main image on the right)   */
 
 .product-detail__gallery {
   position: sticky;
@@ -159,9 +155,7 @@
 }
 
 
-/* ==========================================================================
-   Product info (right column)
-   ========================================================================== */
+/*  Product info (right column)   */
 
 .product-detail__retailer {
   margin-bottom: var(--space-3);
@@ -182,9 +176,7 @@
 }
 
 
-/* ==========================================================================
-   Pricing box
-   ========================================================================== */
+/*  Pricing box   */
 
 .product-detail__pricing {
   display: flex;
@@ -222,9 +214,7 @@
 }
 
 
-/* ==========================================================================
-   Variants (size, colour, and so on)
-   ========================================================================== */
+/*  Variants (size, colour, and so on)   */
 
 .product-detail__variant-group {
   margin-bottom: var(--space-5);
@@ -314,9 +304,7 @@
 }
 
 
-/* ==========================================================================
-   Tags
-   ========================================================================== */
+/*  Tags   */
 
 .product-detail__tags {
   display: flex;
@@ -326,9 +314,7 @@
 }
 
 
-/* ==========================================================================
-   Call to action (quantity, add to basket, wishlist)
-   ========================================================================== */
+/*  Call to action (quantity, add to basket, wishlist)   */
 
 .product-detail__cta {
   display: flex;
@@ -413,9 +399,7 @@
 }
 
 
-/* ==========================================================================
-   Description and trust badges
-   ========================================================================== */
+/*  Description and trust badges   */
 
 .product-detail__description {
   margin-bottom: var(--space-6);
@@ -453,9 +437,7 @@
 }
 
 
-/* ==========================================================================
-   Related products
-   ========================================================================== */
+/*  Related products (the cards live in ProductCarousel.css)  */
 
 .product-detail__related {
   margin-top: var(--space-16);
@@ -463,22 +445,8 @@
   border-top: 1px solid var(--color-grey-100);
 }
 
-.product-detail__related-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-6);
-}
 
-
-/* ==========================================================================
-   Responsive
-   ========================================================================== */
-
-@media (max-width: 1024px) {
-  .product-detail__related-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
+/*  Responsive   */
 
 @media (max-width: 768px) {
   .product-detail__layout {
@@ -498,9 +466,5 @@
   .product-detail__thumb {
     width: 60px;
     height: 60px;
-  }
-
-  .product-detail__related-grid {
-    grid-template-columns: 1fr 1fr;
   }
 }

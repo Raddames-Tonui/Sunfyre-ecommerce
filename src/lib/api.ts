@@ -53,9 +53,12 @@ export const fetchFeaturedProducts = async (): Promise<Product[]> => {
   return (productsData.products as Product[]).filter((p) => p.featured);
 };
 
+const RELATED_LIMIT = 12;
+
 export const fetchRelatedProducts = async (product: Product): Promise<Product[]> => {
   await delay(200);
-  return (productsData.products as Product[])
-    .filter((p) => p.category === product.category && p.id !== product.id)
-    .slice(0, 4);
+  const others = (productsData.products as Product[]).filter((p) => p.id !== product.id);
+  const sameCategory = others.filter((p) => p.category === product.category);
+  const otherCategories = others.filter((p) => p.category !== product.category);
+  return [...sameCategory, ...otherCategories].slice(0, RELATED_LIMIT);
 };
